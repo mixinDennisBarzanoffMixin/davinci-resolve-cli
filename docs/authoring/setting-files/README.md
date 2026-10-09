@@ -33,6 +33,22 @@ There are five roles a `.setting` file can play. Each hooks into a different par
 
 ## Install Paths
 
+### Fusion Settings on this Windows workstation
+
+The Fusion Settings folder for the `t3` Windows account is:
+
+```text
+C:\Users\t3\AppData\Roaming\Blackmagic Design\DaVinci Resolve\Support\Fusion\Settings
+```
+
+Its portable Windows equivalent is
+`%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Settings`.
+Use this location when saving or finding Fusion settings on this workstation.
+The folder was verified to exist on 9 October 2026. This is the `Settings`
+folder; Effects Library templates use the separate `Templates` paths below.
+
+### Effects Library templates
+
 User-installed templates go here (create any missing subfolders):
 
 - **Windows**: `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Templates\<role>\<category>\`
