@@ -86,6 +86,11 @@ thrown away:
 
 <!-- Aspect ratios, timeline naming, versioning, where renders go. -->
 
+- Translate existing marker names and notes directly in Resolve when the user
+  asks for marker translation. Preserve each marker's clip/timeline scope,
+  frame, colour, duration and custom data; do not delete/recreate markers or
+  add voice-over copy or facts. The user needs the translation where their
+  collaborator reads it. The trap is returning translations only in chat.
 - Keep all normal editorial, audio, title, VFX, and finishing work in the
   user's active timeline. Do not create, duplicate, version, or archive
   timelines as a safety mechanism: the user wants to use Resolve's Undo
@@ -93,6 +98,34 @@ thrown away:
   asks for a separate timeline, version, or variant. The trap is treating
   non-destructive versions as harmless housekeeping; they clutter the project
   and make the user's intended working cut unclear.
+- For annotation-only changes, use the granular Resolve marker actions. Use
+  `ti_add_marker` for markers that belong to an edited clip segment and reserve
+  `timeline_add_marker` for genuinely timeline-wide notes. Avoid compound
+  marker mutations that invoke automatic timeline versioning, verify the
+  timeline list afterwards, and remove any accidental auto-archive
+  immediately. The trap is assuming a marker-only edit cannot create an
+  archived timeline.
+- When the user asks for presenter-script notes "like the M markers", preserve
+  the existing shot-label markers and add the spoken Bulgarian as one-frame
+  Yellow **timeline-item markers** at each chosen clip's source-start frame, so
+  every note sits at the segment's left edge and moves with that segment. Do not
+  put these notes on the timeline ruler and do not create Text+ overlays.
+  Prefix each note with `[ЖЪЛТ МАРКЕР — ТЕКСТ ЗА ГЛАС]`, keep the Cyrillic text
+  UTF-8 clean, and attach stable custom data so the script pass is independently
+  editable. The trap is confusing timeline markers with clip-local markers.
+- CarsBG voice-over copy must earn every beat with a concrete, verifiable model
+  fact, exact-listing detail, or specific visible observation. Reject generic
+  car-ad padding such as "confidence", "premium feeling", "clean design" or
+  "sporty character" when an engineering, dimension, equipment, provenance or
+  ownership fact is available. Keep a roughly 50-second script near 120–130
+  words and make the lines short enough to read naturally across the cuts. The
+  trap is filling every segment with a sentence while saying nothing useful.
+- When a model platform and the exact listed car have different drivetrain
+  descriptions, the spoken copy must name the exact car's configuration only.
+  Do not put "rear-wheel-drive platform" and "this car is AWD" into the same
+  short voice-over line; although technically compatible, it sounds
+  contradictory. Keep optional platform nuance in the written research notes.
+  The trap is choosing engineering precision over listener clarity.
 
 ---
 

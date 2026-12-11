@@ -159,3 +159,7 @@ parity guard). Full per-action depth lives in `docs/kernels/`.
 - **Media Pool / Ingest** (`/media_pool_workflow`, skill `resolve-media-pool`) — importing media, building multicam timelines, organizing/relinking clips, normalizing metadata, or verifying/inventorying a card before ingest. Live: media_pool. Offline: media. Depth: docs/kernels/media-pool-ingest-kernel.md + docs/guides/multicam-setup-guide.md.
 - **Media Analysis** (`/analyze_media`, skill `resolve-media-analysis`) — reading or analyzing source media (technical, visual, or transcription) to inform Resolve actions. Live: media_analysis. Offline: media. Depth: docs/kernels/README.md + docs/guides/media-analysis-guide.md.
 <!-- END GENERATED: domain-routing -->
+
+## CarsBG11 Reusable B-Roll
+
+For CarsBG11 work on this workstation, find reusable footage in `M:\Brolls\INDEX.md` or `M:\Brolls\INDEX.json`. Use `python -m src.production_cli broll library --real-only --query service` to search; change the query for parts, showroom, shipment, or Korea. Use `broll import-library --real-only --query <topic>` for a dry run, and add `--apply` only when importing to the active Resolve project. Preserve source files. The library is workstation-local and may not be available on other machines.

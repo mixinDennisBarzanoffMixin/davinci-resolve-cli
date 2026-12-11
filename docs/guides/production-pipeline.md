@@ -379,6 +379,28 @@ Dialogue Leveler, FairlightFX parameters, and Fairlight Audio Assistant are not
 exposed as reliable per-parameter scripting controls. Named Fairlight presets
 remain a separate whole-timeline operation.
 
+## Reusable real B-roll library (`M:\Brolls`)
+
+Before synthesizing graphics or relying on Fusion `.comp` cards, pull real filmed
+CarsBG11 location footage (service shop, spare parts warehouse, Sofia showroom/lot,
+shipping container arrivals, Korean inspections) from the indexed library at
+`M:\Brolls\INDEX.json`:
+
+```bash
+# List and filter real filmed B-rolls (offline, no Resolve write):
+python -m src.production_cli broll library --real-only --query "service" --pretty
+python -m src.production_cli broll library --real-only --query "showroom" --pretty
+
+# Dry-run import plan into Resolve Media Pool bins:
+python -m src.production_cli broll import-library --real-only --pretty
+
+# Explicitly create B-Rolls/<category> bins and import into the open Resolve project:
+python -m src.production_cli broll import-library --real-only --apply
+```
+
+The importer uses `media_pool.safe_import_media` without copying, moving, or modifying
+source files. Override the library location with `--library-dir` or `CARSBG_BROLLS_DIR`.
+
 ## Current Resolve boundary
 
 The public scripting API cannot programmatically import SRT into a native

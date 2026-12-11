@@ -1674,6 +1674,68 @@ def _cmd_broll_publish_remotion(args: argparse.Namespace) -> Dict[str, Any]:
     }
 
 
+def _cmd_broll_library(args: argparse.Namespace) -> Dict[str, Any]:
+    """List or filter reusable B-rolls from M:\\Brolls\\INDEX.json."""
+
+    from src.utils import broll_library
+
+    try:
+        index = broll_library.load_library_index(args.library_dir)
+        items = broll_library.filter_library_items(
+            index,
+            real_only=bool(args.real_only),
+            category=args.category,
+            query=args.query,
+            orientation=args.orientation,
+            media_only=not bool(args.include_non_media),
+            require_exists=False,
+        )
+    except broll_library.BrollLibraryError as exc:
+        raise pipeline.ProductionPipelineError(str(exc)) from exc
+    return {
+        "success": True,
+        "library_dir": str(broll_library.resolve_library_dir(args.library_dir)),
+        "real_only": bool(args.real_only),
+        "count": len(items),
+        "items": items,
+        "source_media_modified": False,
+    }
+
+
+def _cmd_broll_import_library(args: argparse.Namespace) -> Dict[str, Any]:
+    """Dry-run or import matching reusable B-rolls into Resolve Media Pool bins."""
+
+    from src.utils import broll_library
+
+    try:
+        index = broll_library.load_library_index(args.library_dir)
+        items = broll_library.filter_library_items(
+            index,
+            real_only=bool(args.real_only),
+            category=args.category,
+            query=args.query,
+            orientation=args.orientation,
+            media_only=True,
+            require_exists=bool(args.apply),
+        )
+        if not items:
+            raise broll_library.BrollLibraryError(
+                "No matching reusable B-roll files found for the requested filters."
+            )
+        media_pool_call = None
+        if args.apply:
+            from src import server
+            media_pool_call = server.media_pool
+        return broll_library.import_library_to_resolve(
+            items,
+            root_bin=args.bin,
+            apply=bool(args.apply),
+            media_pool_call=media_pool_call,
+        )
+    except broll_library.BrollLibraryError as exc:
+        raise pipeline.ProductionPipelineError(str(exc)) from exc
+
+
 def _cmd_broll_validate(args: argparse.Namespace) -> Dict[str, Any]:
     """Gate B-roll on ready coverage for every kept editorial chunk."""
 
@@ -2144,6 +2206,31 @@ def _parser() -> argparse.ArgumentParser:
         help="treat multiple ready placements in one chunk as a validation failure",
     )
     broll_validate.set_defaults(handler=_cmd_broll_validate)
+
+    broll_lib = broll_sub.add_parser(
+        "library",
+        help="list and filter reusable CarsBG11 real filmed B-rolls from M:\\Brolls",
+    )
+    broll_lib.add_argument("--library-dir", help="override B-roll root (default: M:\\Brolls)")
+    broll_lib.add_argument("--real-only", action="store_true", help="only real filmed footage")
+    broll_lib.add_argument("--category", help="filter by category substring")
+    broll_lib.add_argument("--query", help="space-separated keywords (e.g. service, parts, showroom)")
+    broll_lib.add_argument("--orientation", choices=("vertical", "horizontal", "square"))
+    broll_lib.add_argument("--include-non-media", action="store_true")
+    broll_lib.set_defaults(handler=_cmd_broll_library)
+
+    broll_import_lib = broll_sub.add_parser(
+        "import-library",
+        help="dry-run or import matching reusable B-rolls into Resolve B-Rolls/<category> bins",
+    )
+    broll_import_lib.add_argument("--library-dir", help="override B-roll root (default: M:\\Brolls)")
+    broll_import_lib.add_argument("--real-only", action="store_true", help="only real filmed footage")
+    broll_import_lib.add_argument("--category", help="filter by category substring")
+    broll_import_lib.add_argument("--query", help="space-separated keywords (e.g. service, parts)")
+    broll_import_lib.add_argument("--orientation", choices=("vertical", "horizontal", "square"))
+    broll_import_lib.add_argument("--bin", default="B-Rolls", help="root Media Pool bin name")
+    broll_import_lib.add_argument("--apply", action="store_true", help="write bins & import into Resolve")
+    broll_import_lib.set_defaults(handler=_cmd_broll_import_library)
 
     plan = sub.add_parser("plan", help="match research beats to transcript chunks and make render/edit manifests")
     plan.add_argument("--project-dir", required=True)
